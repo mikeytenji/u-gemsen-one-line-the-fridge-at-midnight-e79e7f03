@@ -24,6 +24,19 @@ ENTRY = (
 # the sad light, the snack raid and the diet vow, even as single words.
 BANNED_STOCK_WORDS = ("light", "raid", "diet", "snack", "calories", "guilt")
 
+# The joke lives in its beat order: exact scene, the refresh comparison,
+# the leftovers as posters, then the thirty-seconds punchline closing
+# the line. Each beat must appear, in this order, and the last beat
+# must be the very end of the text so nothing trails after the payoff.
+BEATS = (
+    "At midnight I reopen the fridge",
+    "like refreshing a page",
+    "hoping the leftovers have posted something new",
+    "in the last thirty seconds.",
+)
+PUNCHLINE = BEATS[-1]
+MAX_WORDS = 30
+
 
 def validate(text):
     """Raise ValueError unless text is a clean one-sentence entry."""
@@ -47,6 +60,19 @@ def validate(text):
     for word in BANNED_STOCK_WORDS:
         if word in lowered:
             raise ValueError("entry contains banned stock word: %s" % word)
+    words = text.split()
+    if len(words) > MAX_WORDS:
+        raise ValueError(
+            "entry must be at most %d words, got %d" % (MAX_WORDS, len(words))
+        )
+    cursor = 0
+    for beat in BEATS:
+        found = text.find(beat, cursor)
+        if found < 0:
+            raise ValueError("entry beats out of order or missing: %r" % beat)
+        cursor = found + len(beat)
+    if not text.endswith(PUNCHLINE):
+        raise ValueError("entry must close on the punchline: %r" % PUNCHLINE)
     return text
 
 
